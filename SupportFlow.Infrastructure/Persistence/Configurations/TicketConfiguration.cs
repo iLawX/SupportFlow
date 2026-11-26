@@ -40,11 +40,13 @@ internal sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 
         builder.Property(e => e.Status)
             .HasColumnName("StatusCode")
-            .HasDefaultValue(TicketStatus.Open, "DF_Tickets_Status");
+            .HasDefaultValue(TicketStatus.Open, "DF_Tickets_Status")
+            .HasSentinel(default);
 
         builder.Property(e => e.Priority)
             .HasColumnName("PriorityCode")
-            .HasDefaultValue(TicketPriority.Normal, "DF_Tickets_Priority");
+            .HasDefaultValue(TicketPriority.Normal, "DF_Tickets_Priority")
+            .HasSentinel(default);
 
         builder.Property(e => e.CreatedAtUtc)
             .HasPrecision(3)

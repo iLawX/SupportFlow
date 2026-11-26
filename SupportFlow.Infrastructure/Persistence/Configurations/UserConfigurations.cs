@@ -41,6 +41,7 @@ internal sealed class UserConfigurations : IEntityTypeConfiguration<User>
 
         builder.Property(e => e.Role)
             .HasColumnName("RoleCode")
-            .HasDefaultValue(UserRole.Requester, "DF_Users_Role");
+            .HasDefaultValue(UserRole.Requester, "DF_Users_Role")
+            .HasSentinel(default);
     }
 }

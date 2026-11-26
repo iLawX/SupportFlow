@@ -8,6 +8,7 @@ internal sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext
 {
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketEvent> TicketEvents => Set<TicketEvent>();
+    public DbSet<TicketReply> TicketReplies => Set<TicketReply>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

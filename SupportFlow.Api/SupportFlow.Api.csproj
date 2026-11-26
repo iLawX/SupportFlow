@@ -16,8 +16,4 @@
     <ProjectReference Include="..\SupportFlow.Infrastructure\SupportFlow.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
 </Project>

@@ -1,4 +1,6 @@
-﻿namespace SupportFlow.Domain.Accounts;
+﻿using SupportFlow.Domain.Common.Results;
+
+namespace SupportFlow.Domain.Accounts;
 
 public sealed class User
 {
@@ -12,4 +14,24 @@ public sealed class User
     public DateTime CreatedAtUtc { get; private set; }
 
     private User() { }
+
+    public static Result<User> Create(string email, string displayName, string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return UserErrors.EmailRequired;
+
+        if (string.IsNullOrWhiteSpace(displayName))
+            return UserErrors.DisplayNameRequired;
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
+
+        return new User
+        {
+            Email = email.Trim(),
+            NormalizedEmail = email.Trim().ToUpperInvariant(),
+            DisplayName = displayName.Trim(),
+            PasswordHash = passwordHash,
+            IsActive = true
+        };
+    }
 }

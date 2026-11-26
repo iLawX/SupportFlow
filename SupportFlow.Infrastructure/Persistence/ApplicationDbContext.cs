@@ -1,10 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SupportFlow.Application.Common.Abstractions.Data;
+using SupportFlow.Domain.Tickets;
 
 namespace SupportFlow.Infrastructure.Persistence;
 
 internal sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options), IApplicationDbContext
 {
+    public DbSet<Ticket> Tickets => Set<Ticket>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

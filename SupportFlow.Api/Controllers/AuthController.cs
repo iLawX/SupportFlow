@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using SupportFlow.Application.Features.Authentication.Commands.Login;
+using SupportFlow.Application.Features.Authentication.Commands.Logout;
 using SupportFlow.Application.Features.Authentication.Commands.Refresh;
 using SupportFlow.Application.Features.Authentication.Commands.Register;
 
@@ -32,6 +33,14 @@ namespace SupportFlow.Api.Controllers
             var result = await sender.Send(command);
 
             return result.Match(Ok, Problem);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] LogoutCommand command)
+        {
+            var result = await sender.Send(command);
+
+            return result.Match(NoContent, Problem);
         }
     }
 }

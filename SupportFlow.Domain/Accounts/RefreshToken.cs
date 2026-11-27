@@ -12,6 +12,7 @@ public sealed class RefreshToken
     public DateTime ExpiresAtUtc { get; set; }
     public DateTime? ConsumedAtUtc { get; set; }
     public DateTime? RevokedAtUtc { get; set; }
+    public User User { get; set; } = null!;
 
     private RefreshToken() { }
 
@@ -60,9 +61,6 @@ public sealed class RefreshToken
 
     public void Revoke(DateTime utcNow)
     {
-        if (!IsActive(utcNow))
-            return;
-
-        RevokedAtUtc = utcNow;
+        RevokedAtUtc ??= utcNow;
     }
 }

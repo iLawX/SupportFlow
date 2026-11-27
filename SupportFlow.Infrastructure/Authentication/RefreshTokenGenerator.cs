@@ -15,8 +15,7 @@ internal sealed class RefreshTokenGenerator(IOptions<RefreshTokenOptions> option
         var value = Base64Url.EncodeToString(
             RandomNumberGenerator.GetBytes(32));
 
-        var hash = SHA256.HashData(
-            Encoding.UTF8.GetBytes(value));
+        var hash = Hash(value);
 
         var issuedAtUtc = DateTimeOffset.UtcNow;
 
@@ -27,5 +26,9 @@ internal sealed class RefreshTokenGenerator(IOptions<RefreshTokenOptions> option
             hash,
             issuedAtUtc,
             expiresAtUtc);
+    }
+    public byte[] Hash(string token)
+    {
+        return SHA256.HashData(Encoding.UTF8.GetBytes(token));
     }
 }

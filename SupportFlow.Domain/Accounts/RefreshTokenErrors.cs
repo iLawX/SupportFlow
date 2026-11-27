@@ -23,4 +23,9 @@ public static class RefreshTokenErrors
     Error.Validation(
         "RefreshToken.NotActive",
         "The refresh token is no longer active.");
+
+    public static readonly Error InvalidToken =
+        Error.Validation(
+            "RefreshToken.InvalidToken",
+            "The refresh token is invalid.");
 }

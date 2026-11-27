@@ -27,10 +27,12 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
 
         // Properties
         builder.Property(e => e.ConsumedAtUtc)
-            .HasPrecision(3);
+            .HasPrecision(3)
+            .IsConcurrencyToken();
 
         builder.Property(e => e.ExpiresAtUtc)
-            .HasPrecision(3);
+            .HasPrecision(3)
+            .IsConcurrencyToken();
 
         builder.Property(e => e.IssuedAtUtc)
             .HasPrecision(3)
@@ -45,7 +47,7 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
             .HasMaxLength(32);
 
         // Relationships
-        builder.HasOne<User>()
+        builder.HasOne(rt => rt.User)
             .WithMany()
             .HasForeignKey(rt => rt.UserId)
             .OnDelete(DeleteBehavior.ClientSetNull)

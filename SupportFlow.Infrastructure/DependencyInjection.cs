@@ -19,7 +19,11 @@ public static class DependencyInjection
 
         services.AddDbContext<IApplicationDbContext, ApplicationDbContext>(options => options.UseSqlServer(connectionString));
 
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        services.AddSingleton<IAccessTokenGenerator, JwtAccessTokenGenerator>();
 
         return services;
     }

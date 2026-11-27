@@ -21,9 +21,13 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
+        services.Configure<RefreshTokenOptions>(configuration.GetSection(RefreshTokenOptions.SectionName));
+
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         services.AddSingleton<IAccessTokenGenerator, JwtAccessTokenGenerator>();
+
+        services.AddSingleton<IRefreshTokenGenerator, RefreshTokenGenerator>();
 
         return services;
     }

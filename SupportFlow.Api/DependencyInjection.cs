@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SupportFlow.Api.ExceptionHandlers;
+using SupportFlow.Api.OpenApi;
 using SupportFlow.Infrastructure.Authentication;
 using System.Text;
 
@@ -13,7 +14,11 @@ public static class DependencyInjection
     {
         services.AddControllers();
 
-        services.AddOpenApi();
+        services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
+        });
 
         services.AddExceptionHandler<ValidationExceptionHandler>();
         services.AddExceptionHandler<GlobalExceptionHandler>();

@@ -16,27 +16,25 @@ public sealed class LoginCommandHandler(IApplicationDbContext context, IPassword
 
         var user = await context.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
 
+        // To do later: Hashing dummy password to prevent timing attacks. See: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#timing-attacks
         if (user is null)
             return AuthenticationErrors.InvalidCredentials;
 
         var isPasswordValid = passwordHasher.Verify(request.Password, user.PasswordHash);
 
-        if (!isPasswordValid)
+        if (!isPasswordValid || !user.IsActive)
             return AuthenticationErrors.InvalidCredentials;
 
-        if (!user.IsActive)
-            return AuthenticationErrors.InvalidCredentials;
+        var accessTokenResult = accessTokenGenerator.Generate(user);
 
-        var accessToken = accessTokenGenerator.Generate(user);
+        var refreshTokenResult = refreshTokenGenerator.Generate();
 
-        var generatedRefreshToken = refreshTokenGenerator.Generate();
-
-        var refreshToken = RefreshToken.Create(user.Id, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime);
+        var refreshToken = RefreshToken.Create(user.Id, refreshTokenResult.Hash, refreshTokenResult.IssuedAtUtc.UtcDateTime, refreshTokenResult.ExpiresAtUtc.UtcDateTime);
 
         context.RefreshTokens.Add(refreshToken);
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return new AuthenticationResult(accessToken.Value, accessToken.ExpiresAtUtc, generatedRefreshToken.Value, generatedRefreshToken.ExpiresAtUtc);
+        return new AuthenticationResult(accessTokenResult.Value, accessTokenResult.ExpiresAtUtc, refreshTokenResult.Value, refreshTokenResult.ExpiresAtUtc);
     }
 }

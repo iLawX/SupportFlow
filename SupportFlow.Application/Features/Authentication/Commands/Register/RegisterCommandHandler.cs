@@ -1,4 +1,5 @@
-﻿using SupportFlow.Application.Common.Abstractions.Authentication;
+﻿using Microsoft.EntityFrameworkCore;
+using SupportFlow.Application.Common.Abstractions.Authentication;
 using SupportFlow.Application.Common.Abstractions.Data;
 using SupportFlow.Application.Common.Abstractions.Messaging;
 using SupportFlow.Domain.Accounts;
@@ -12,19 +13,19 @@ public sealed class RegisterCommandHandler(IApplicationDbContext context, IPassw
     {
         var normalizedEmail = request.Email.Trim().ToUpperInvariant();
 
-        var emailExists = context.Users.Any(u => u.NormalizedEmail == normalizedEmail);
+        var emailExists = await context.Users.AnyAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
 
         if (emailExists)
             return UserErrors.EmailAlreadyExists;
 
-        var passwordHash = passwordHasher.Hash(request.Password.Trim());
+        var passwordHash = passwordHasher.Hash(request.Password);
 
-        var result = User.Create(request.Email, request.DisplayName, passwordHash);
+        var userResult = User.Create(request.Email, request.DisplayName, passwordHash);
 
-        if (result.IsFailure)
-            return result.Error;
+        if (userResult.IsFailure)
+            return userResult.Error;
 
-        var user = result.Value;
+        var user = userResult.Value;
 
         context.Users.Add(user);
 

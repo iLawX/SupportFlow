@@ -10,7 +10,7 @@ internal sealed class RefreshTokenGenerator(IOptions<RefreshTokenOptions> option
 {
     private readonly RefreshTokenOptions _options = options.Value;
 
-    public GeneratedRefreshToken Generate()
+    public RefreshTokenResult Generate()
     {
         var value = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
@@ -20,7 +20,7 @@ internal sealed class RefreshTokenGenerator(IOptions<RefreshTokenOptions> option
 
         var expiresAtUtc = issuedAtUtc.AddDays(_options.ExpirationDays);
 
-        return new GeneratedRefreshToken(
+        return new RefreshTokenResult(
             value,
             hash,
             issuedAtUtc,

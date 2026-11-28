@@ -28,16 +28,16 @@ public sealed class RefreshCommandHandler(IApplicationDbContext context, IAccess
         if (consumeResult.IsFailure)
             return consumeResult.Error;
 
-        var accessToken = accessTokenGenerator.Generate(token.User);
+        var accessTokenResult = accessTokenGenerator.Generate(token.User);
 
-        var generatedRefreshToken = refreshTokenGenerator.Generate();
+        var refreshTokenResult = refreshTokenGenerator.Generate();
 
-        var refreshToken = RefreshToken.Create(token.UserId, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime, token.Id);
+        var refreshToken = RefreshToken.Create(token.UserId, refreshTokenResult.Hash, refreshTokenResult.IssuedAtUtc.UtcDateTime, refreshTokenResult.ExpiresAtUtc.UtcDateTime, token.Id);
 
         context.RefreshTokens.Add(refreshToken);
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return new AuthenticationResult(accessToken.Value, accessToken.ExpiresAtUtc, generatedRefreshToken.Value, generatedRefreshToken.ExpiresAtUtc);
+        return new AuthenticationResult(accessTokenResult.Value, accessTokenResult.ExpiresAtUtc, refreshTokenResult.Value, refreshTokenResult.ExpiresAtUtc);
     }
 }

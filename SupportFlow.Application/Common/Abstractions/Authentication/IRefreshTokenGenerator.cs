@@ -2,6 +2,6 @@
 
 public interface IRefreshTokenGenerator
 {
-    GeneratedRefreshToken Generate();
+    RefreshTokenResult Generate();
     byte[] Hash(string token);
 }

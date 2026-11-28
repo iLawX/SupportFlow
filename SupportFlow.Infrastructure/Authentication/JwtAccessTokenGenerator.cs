@@ -14,11 +14,10 @@ internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options) : IA
     private readonly JsonWebTokenHandler _tokenHandler = new();
 
     private readonly SigningCredentials _signingCredentials = new(
-        new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(options.Value.SecretKey)),
+        new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.SecretKey)),
         SecurityAlgorithms.HmacSha256);
 
-    public AccessToken Generate(User user)
+    public AccessTokenResult Generate(User user)
     {
         var utcNow = DateTimeOffset.UtcNow;
 
@@ -37,9 +36,8 @@ internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options) : IA
             }
         };
 
-        var token = _tokenHandler
-            .CreateToken(descriptor);
+        var token = _tokenHandler.CreateToken(descriptor);
 
-        return new AccessToken(token, expiresAtUtc);
+        return new AccessTokenResult(token, expiresAtUtc);
     }
 }

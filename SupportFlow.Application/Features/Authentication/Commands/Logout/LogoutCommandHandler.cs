@@ -13,9 +13,7 @@ public sealed class LogoutCommandHandler(IApplicationDbContext context, IRefresh
         var tokenHash = refreshTokenGenerator.Hash(request.RefreshToken);
 
         var token = await context.RefreshTokens
-            .SingleOrDefaultAsync(
-                x => x.TokenHash == tokenHash,
-                cancellationToken);
+            .SingleOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
 
         var now = DateTime.UtcNow;
 

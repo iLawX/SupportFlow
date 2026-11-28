@@ -31,12 +31,9 @@ public sealed class LoginCommandHandler(IApplicationDbContext context, IPassword
 
         var generatedRefreshToken = refreshTokenGenerator.Generate();
 
-        var refreshTokenResult = RefreshToken.Create(user.Id, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime);
+        var refreshToken = RefreshToken.Create(user.Id, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime);
 
-        if (refreshTokenResult.IsFailure)
-            return refreshTokenResult.Error;
-
-        context.RefreshTokens.Add(refreshTokenResult.Value);
+        context.RefreshTokens.Add(refreshToken);
 
         await context.SaveChangesAsync(cancellationToken);
 

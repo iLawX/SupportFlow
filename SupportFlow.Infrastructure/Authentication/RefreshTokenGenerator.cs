@@ -12,8 +12,7 @@ internal sealed class RefreshTokenGenerator(IOptions<RefreshTokenOptions> option
 
     public GeneratedRefreshToken Generate()
     {
-        var value = Base64Url.EncodeToString(
-            RandomNumberGenerator.GetBytes(32));
+        var value = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
         var hash = Hash(value);
 

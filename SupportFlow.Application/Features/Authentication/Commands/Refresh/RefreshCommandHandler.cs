@@ -5,8 +5,6 @@ using SupportFlow.Application.Common.Abstractions.Messaging;
 using SupportFlow.Application.Features.Authentication.Common;
 using SupportFlow.Domain.Accounts;
 using SupportFlow.Domain.Common.Results;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace SupportFlow.Application.Features.Authentication.Commands.Refresh;
 
@@ -22,24 +20,21 @@ public sealed class RefreshCommandHandler(IApplicationDbContext context, IAccess
 
         var now = DateTime.UtcNow;
 
-        if (token is null || !token.IsActive(now) || !token.User.IsActive)
+        if (token is null || !token.User.IsActive)
             return RefreshTokenErrors.InvalidToken;
-
-        var accessToken = accessTokenGenerator.Generate(token.User);
-
-        var generatedRefreshToken = refreshTokenGenerator.Generate();
-
-        var refreshTokenResult = RefreshToken.Create(token.UserId, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime, token.Id);
-
-        if (refreshTokenResult.IsFailure)
-            return refreshTokenResult.Error;
 
         var consumeResult = token.Consume(now);
 
         if (consumeResult.IsFailure)
             return consumeResult.Error;
 
-        context.RefreshTokens.Add(refreshTokenResult.Value);
+        var accessToken = accessTokenGenerator.Generate(token.User);
+
+        var generatedRefreshToken = refreshTokenGenerator.Generate();
+
+        var refreshToken = RefreshToken.Create(token.UserId, generatedRefreshToken.Hash, generatedRefreshToken.IssuedAtUtc.UtcDateTime, generatedRefreshToken.ExpiresAtUtc.UtcDateTime, token.Id);
+
+        context.RefreshTokens.Add(refreshToken);
 
         await context.SaveChangesAsync(cancellationToken);
 

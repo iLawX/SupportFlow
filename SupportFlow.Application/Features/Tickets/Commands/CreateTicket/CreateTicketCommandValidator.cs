@@ -8,8 +8,7 @@ public sealed class CreateTicketCommandValidator : AbstractValidator<CreateTicke
     public CreateTicketCommandValidator()
     {
         RuleFor(x => x.CategoryId)
-            .GreaterThan((byte)0)
-            .WithMessage("Category ID must be greater than 0.");
+            .GreaterThan((byte)0).WithMessage("Category ID must be greater than 0.");
 
         RuleFor(x => x.Subject)
             .Cascade(CascadeMode.Stop)

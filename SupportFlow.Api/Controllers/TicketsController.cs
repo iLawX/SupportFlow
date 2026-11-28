@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SupportFlow.Api.Contracts.Tickets.Requests;
+using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
 
 namespace SupportFlow.Api.Controllers
@@ -16,6 +18,14 @@ namespace SupportFlow.Api.Controllers
             var result = await sender.Send(command);
 
             return result.Match(value => CreatedAtAction(nameof(Create), new { id = value.Id }, value), Problem);
+        }
+
+        [HttpPatch("{id:int:min(1)}/priority")]
+        public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
+        {
+            var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
+
+            return result.Match(NoContent, Problem);
         }
     }
 }

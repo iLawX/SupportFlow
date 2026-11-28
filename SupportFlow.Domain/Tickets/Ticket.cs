@@ -1,5 +1,6 @@
 ﻿using SupportFlow.Domain.Accounts;
 using SupportFlow.Domain.Categories;
+using SupportFlow.Domain.Common.Results;
 
 namespace SupportFlow.Domain.Tickets;
 
@@ -67,6 +68,29 @@ public sealed class Ticket
         ticket.AddEvent(requesterId, TicketEventKind.Created, null, null, null, now);
 
         return ticket;
+    }
+
+    public Result ChangePriority(int actorId, TicketPriority newPriority)
+    {
+        if (!Enum.IsDefined(newPriority))
+            return TicketErrors.InvalidPriority;
+
+        if (Status is not (TicketStatus.Open or TicketStatus.InProgress))
+            return TicketErrors.InvalidStatusTransition;
+
+        if (Priority == newPriority)
+            return TicketErrors.PriortiyUnchanged;
+
+        var priorityBefore = Priority;
+        var now = DateTime.UtcNow;
+
+        Priority = newPriority;
+        UpdatedAtUtc = now;
+        Revision++;
+
+        AddEvent(actorId, TicketEventKind.PriorityChanged, Status, AssigneeId, priorityBefore, now);
+
+        return Result.Success();
     }
 
     private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)

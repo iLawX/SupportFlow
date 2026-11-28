@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SupportFlow.Api.Authentication;
 using SupportFlow.Api.ExceptionHandlers;
 using SupportFlow.Api.OpenApi;
+using SupportFlow.Application.Common.Abstractions.Authentication;
 using SupportFlow.Infrastructure.Authentication;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace SupportFlow.Api;
 
@@ -12,7 +15,17 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
-        services.AddControllers();
+        services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+
+                options.AllowInputFormatterExceptionMessages = false;
+
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+
+                options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+            });
 
         services.AddOpenApi(options =>
         {
@@ -69,6 +82,10 @@ public static class DependencyInjection
                 });
 
         services.AddAuthorization();
+
+        services.AddHttpContextAccessor();
+
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         return services;
     }

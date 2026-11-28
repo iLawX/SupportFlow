@@ -5,6 +5,9 @@ namespace SupportFlow.Domain.Tickets;
 
 public sealed class Ticket
 {
+    public const int MaxSubjectLength = 160;
+    public const int MaxDescriptionLength = 4000;
+
     public int Id { get; private set; }
     public int RequesterId { get; private set; }
     public int? AssigneeId { get; private set; }
@@ -28,4 +31,47 @@ public sealed class Ticket
     public IReadOnlyList<TicketReply> TicketReplies => _ticketReplies.AsReadOnly();
 
     private Ticket() { }
+
+    public static Result<Ticket> Create(int requesterId, byte categoryId, string subject, string description, TicketPriority priority)
+    {
+        if (requesterId <= 0)
+            return TicketErrors.InvalidRequesterId;
+
+        if (categoryId <= 0)
+            return TicketErrors.InvalidCategoryId;
+
+        if (string.IsNullOrWhiteSpace(subject))
+            return TicketErrors.SubjectRequired;
+
+        if (string.IsNullOrWhiteSpace(description))
+            return TicketErrors.DescriptionRequired;
+
+        if (!Enum.IsDefined(priority))
+            return TicketErrors.InvalidPriority;
+
+        var now = DateTime.UtcNow;
+
+        var ticket = new Ticket
+        {
+            RequesterId = requesterId,
+            CategoryId = categoryId,
+            Subject = subject,
+            Description = description,
+            Status = TicketStatus.Open,
+            Priority = priority,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+            Revision = 1
+        };
+
+        ticket.AddEvent(requesterId, TicketEventKind.Created, null, null, null, now);
+
+        return ticket;
+    }
+
+    private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
+    {
+        var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);
+        _ticketEvents.Add(ticketEvent);
+    }
 }

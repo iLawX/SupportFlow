@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SupportFlow.Api.Contracts.Tickets.Requests;
+using SupportFlow.Application.Features.Tickets.Commands.AddTicketReply;
 using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
@@ -47,6 +48,13 @@ namespace SupportFlow.Api.Controllers
         {
             var result = await sender.Send(new ClaimTicketCommand(id));
 
+            return result.Match(NoContent, Problem);
+        }
+
+        [HttpPost("{id:int:min(1)}/replies")]
+        public async Task<IActionResult> AddReply([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
+        {
+            var result = await sender.Send(new AddTicketReplyCommand(id, request.Body));
             return result.Match(NoContent, Problem);
         }
     }

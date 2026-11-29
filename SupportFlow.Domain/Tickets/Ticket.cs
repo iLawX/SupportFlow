@@ -56,8 +56,8 @@ public sealed class Ticket
         {
             RequesterId = requesterId,
             CategoryId = categoryId,
-            Subject = subject,
-            Description = description,
+            Subject = subject.Trim(),
+            Description = description.Trim(),
             Status = TicketStatus.Open,
             Priority = priority,
             CreatedAtUtc = now,
@@ -138,9 +138,33 @@ public sealed class Ticket
         return Result.Success();
     }
 
+    public Result AddReply(int authorId, string body)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorId);
+
+        if (string.IsNullOrWhiteSpace(body))
+            return TicketErrors.ReplyBodyRequired;
+
+        if (Status is TicketStatus.Closed)
+            return TicketErrors.TicketClosed;
+
+        UpdatedAtUtc = DateTime.UtcNow;
+        Revision++;
+
+        AddReply(authorId, body, false, UpdatedAtUtc);
+
+        return Result.Success();
+    }
+
     private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
     {
         var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);
         _ticketEvents.Add(ticketEvent);
+    }
+
+    private void AddReply(int authorId, string body, bool isInternal, DateTime createdAtUtc)
+    {
+        var reply = new TicketReply(this, authorId, body, isInternal, createdAtUtc);
+        _ticketReplies.Add(reply);
     }
 }

@@ -47,4 +47,12 @@ public static class TicketErrors
     public static readonly Error AssigneeInactive = Error.Conflict(
         "Ticket.AssigneeInactive",
         "The specified assignee is inactive.");
+
+    public static readonly Error ReplyBodyRequired = Error.Validation(
+        "Ticket.ReplyBodyRequired",
+        "Reply body cannot be empty.");
+
+    public static readonly Error TicketClosed = Error.Conflict(
+        "Ticket.TicketClosed",
+        "The ticket is closed and cannot be modified.");
 }

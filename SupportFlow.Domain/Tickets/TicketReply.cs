@@ -15,4 +15,19 @@ public sealed class TicketReply
     public Ticket Ticket { get; private set; } = null!;
 
     private TicketReply() { }
+
+    internal TicketReply(Ticket ticket, int authorId, string body, bool isInternal, DateTime createdAtUtc)
+    {
+        ArgumentNullException.ThrowIfNull(ticket);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorId);
+        ArgumentException.ThrowIfNullOrEmpty(body);
+
+        Ticket = ticket;
+        TicketId = ticket.Id;
+        Revision = ticket.Revision;
+        AuthorId = authorId;
+        Body = body.Trim();
+        IsInternal = isInternal;
+        CreatedAtUtc = createdAtUtc;
+    }
 }

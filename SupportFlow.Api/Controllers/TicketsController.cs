@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SupportFlow.Api.Contracts.Tickets.Requests;
+using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
@@ -13,6 +14,7 @@ namespace SupportFlow.Api.Controllers
     [ApiController]
     public class TicketsController(ISender sender) : ApiController
     {
+        [Authorize(Roles = "Requester")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTicketCommand command)
         {
@@ -21,11 +23,20 @@ namespace SupportFlow.Api.Controllers
             return result.Match(value => CreatedAtAction(nameof(Create), new { id = value.Id }, value), Problem);
         }
 
-        [HttpPatch("{id:int:min(1)}/priority")]
         [Authorize(Roles = "Admin,Agent")]
+        [HttpPut("{id:int:min(1)}/priority")]
         public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
         {
             var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
+
+            return result.Match(NoContent, Problem);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id:int:min(1)}/assign")]
+        public async Task<IActionResult> Assign([FromRoute] int id, [FromBody] AssignTicketRequest request)
+        {
+            var result = await sender.Send(new AssignTicketCommand(id, request.AssigneeId));
 
             return result.Match(NoContent, Problem);
         }

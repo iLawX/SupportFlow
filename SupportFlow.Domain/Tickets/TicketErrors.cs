@@ -35,4 +35,16 @@ public static class TicketErrors
     public static readonly Error PriortiyUnchanged = Error.Conflict(
         "Ticket.PriorityUnchanged",
         "The ticket already has the specified priority.");
+
+    public static readonly Error AssigneeUnchanged = Error.Conflict(
+        "Ticket.AssigneeUnchanged",
+        "The ticket is already assigned to the specified user.");
+
+    public static readonly Error AssigneeNotFound = Error.NotFound(
+    "Ticket.AssigneeNotFound",
+    "The specified assignee was not found.");
+
+    public static readonly Error AssigneeInactive = Error.Conflict(
+        "Ticket.AssigneeInactive",
+        "The specified assignee is inactive.");
 }

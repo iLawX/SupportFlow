@@ -112,6 +112,32 @@ public sealed class Ticket
         return Result.Success();
     }
 
+    public Result Assign(int actorId, int assigneeId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(assigneeId);
+
+        if (Status is not (TicketStatus.Open or TicketStatus.InProgress))
+            return TicketErrors.InvalidStatusTransition;
+
+        if (AssigneeId == assigneeId)
+            return TicketErrors.AssigneeUnchanged;
+
+        var statusBefore = Status;
+        var assigneeBeforeId = AssigneeId;
+
+        var kind = Status == TicketStatus.Open ? TicketEventKind.Assigned : TicketEventKind.Reassigned;
+
+        AssigneeId = assigneeId;
+        Status = TicketStatus.InProgress;
+        UpdatedAtUtc = DateTime.UtcNow;
+        Revision++;
+
+        AddEvent(actorId, kind, statusBefore, assigneeBeforeId, Priority, UpdatedAtUtc);
+
+        return Result.Success();
+    }
+
     private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
     {
         var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);

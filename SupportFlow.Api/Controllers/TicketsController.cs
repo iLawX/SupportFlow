@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SupportFlow.Api.Contracts.Tickets.Requests;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
+using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
 
 namespace SupportFlow.Api.Controllers
@@ -25,6 +26,15 @@ namespace SupportFlow.Api.Controllers
         public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
         {
             var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
+
+            return result.Match(NoContent, Problem);
+        }
+
+        [Authorize(Roles = "Agent")]
+        [HttpPost("{id:int:min(1)}/claim")]
+        public async Task<IActionResult> Claim([FromRoute] int id)
+        {
+            var result = await sender.Send(new ClaimTicketCommand(id));
 
             return result.Match(NoContent, Problem);
         }

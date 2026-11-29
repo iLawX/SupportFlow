@@ -82,13 +82,32 @@ public sealed class Ticket
             return TicketErrors.PriortiyUnchanged;
 
         var priorityBefore = Priority;
-        var now = DateTime.UtcNow;
 
         Priority = newPriority;
-        UpdatedAtUtc = now;
+        UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        AddEvent(actorId, TicketEventKind.PriorityChanged, Status, AssigneeId, priorityBefore, now);
+        AddEvent(actorId, TicketEventKind.PriorityChanged, Status, AssigneeId, priorityBefore, UpdatedAtUtc);
+
+        return Result.Success();
+    }
+
+    public Result Claim(int assigneeId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(assigneeId);
+
+        if (Status is not TicketStatus.Open)
+            return TicketErrors.InvalidStatusTransition;
+
+        var statusBefore = Status;
+        var assigneeBeforeId = AssigneeId;
+
+        Status = TicketStatus.InProgress;
+        AssigneeId = assigneeId;
+        UpdatedAtUtc = DateTime.UtcNow;
+        Revision++;
+
+        AddEvent(assigneeId, TicketEventKind.Assigned, statusBefore, assigneeBeforeId, Priority, UpdatedAtUtc);
 
         return Result.Success();
     }

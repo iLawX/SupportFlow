@@ -21,6 +21,7 @@ namespace SupportFlow.Api.Controllers
         }
 
         [HttpPatch("{id:int:min(1)}/priority")]
+        [Authorize(Roles = "Admin,Agent")]
         public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
         {
             var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));

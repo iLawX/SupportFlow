@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using SupportFlow.Domain.Common.Results;
 
 namespace SupportFlow.Api.Controllers
@@ -17,6 +18,11 @@ namespace SupportFlow.Api.Controllers
                 ErrorType.Conflict => StatusCodes.Status409Conflict,
                 _ => StatusCodes.Status500InternalServerError
             };
+
+            if (statusCode == StatusCodes.Status401Unauthorized)
+            {
+                Response.Headers[HeaderNames.WWWAuthenticate] = "Bearer";
+            }
 
             return Problem(
                 detail: error.Description,

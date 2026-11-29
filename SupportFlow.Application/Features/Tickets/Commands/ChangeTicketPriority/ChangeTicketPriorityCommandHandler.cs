@@ -3,7 +3,6 @@ using SupportFlow.Application.Common.Abstractions.Authentication;
 using SupportFlow.Application.Common.Abstractions.Data;
 using SupportFlow.Application.Common.Abstractions.Messaging;
 using SupportFlow.Application.Common.Errors;
-using SupportFlow.Application.Features.Authentication.Common;
 using SupportFlow.Domain.Accounts;
 using SupportFlow.Domain.Common.Results;
 using SupportFlow.Domain.Tickets;
@@ -21,10 +20,10 @@ public sealed class ChangeTicketPriorityCommandHandler(IApplicationDbContext con
         if (user is null || !user.IsActive)
             return AuthenticationErrors.Unauthorized;
 
-        var canViewAllTickets = user.Role is UserRole.Admin or UserRole.Agent;
+        if (user.Role is not (UserRole.Admin or UserRole.Agent))
+            return AuthorizationErrors.Forbidden;
 
-        // Requesters can only view their own tickets.
-        var ticket = await context.Tickets.FirstOrDefaultAsync(t => t.Id == request.TicketId && (canViewAllTickets || t.RequesterId == user.Id), cancellationToken);
+        var ticket = await context.Tickets.FirstOrDefaultAsync(t => t.Id == request.TicketId, cancellationToken);
 
         if (ticket is null)
             return TicketErrors.NotFound;

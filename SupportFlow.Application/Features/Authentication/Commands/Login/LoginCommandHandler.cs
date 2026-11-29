@@ -2,6 +2,7 @@
 using SupportFlow.Application.Common.Abstractions.Authentication;
 using SupportFlow.Application.Common.Abstractions.Data;
 using SupportFlow.Application.Common.Abstractions.Messaging;
+using SupportFlow.Application.Common.Errors;
 using SupportFlow.Application.Features.Authentication.Common;
 using SupportFlow.Domain.Accounts;
 using SupportFlow.Domain.Common.Results;

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SupportFlow.Api.Contracts.Tickets.Requests;
+using SupportFlow.Application.Features.Tickets.Commands.AddTicketNote;
 using SupportFlow.Application.Features.Tickets.Commands.AddTicketReply;
 using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
@@ -55,6 +56,14 @@ namespace SupportFlow.Api.Controllers
         public async Task<IActionResult> AddReply([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
         {
             var result = await sender.Send(new AddTicketReplyCommand(id, request.Body));
+            return result.Match(NoContent, Problem);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPost("{id:int:min(1)}/notes")]
+        public async Task<IActionResult> AddNote([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
+        {
+            var result = await sender.Send(new AddTicketNoteCommand(id, request.Body));
             return result.Match(NoContent, Problem);
         }
     }

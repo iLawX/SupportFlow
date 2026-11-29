@@ -140,6 +140,22 @@ public sealed class Ticket
 
     public Result AddReply(int authorId, string body)
     {
+        return AddReplyCore(authorId, body, false);
+    }
+
+    public Result AddNote(int authorId, string body)
+    {
+        return AddReplyCore(authorId, body, true);
+    }
+
+    private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
+    {
+        var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);
+        _ticketEvents.Add(ticketEvent);
+    }
+
+    private Result AddReplyCore(int authorId, string body, bool isInternal)
+    {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorId);
 
         if (string.IsNullOrWhiteSpace(body))
@@ -151,20 +167,9 @@ public sealed class Ticket
         UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        AddReply(authorId, body, false, UpdatedAtUtc);
+        var reply = new TicketReply(this, authorId, body, isInternal, UpdatedAtUtc);
+        _ticketReplies.Add(reply);
 
         return Result.Success();
-    }
-
-    private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
-    {
-        var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);
-        _ticketEvents.Add(ticketEvent);
-    }
-
-    private void AddReply(int authorId, string body, bool isInternal, DateTime createdAtUtc)
-    {
-        var reply = new TicketReply(this, authorId, body, isInternal, createdAtUtc);
-        _ticketReplies.Add(reply);
     }
 }

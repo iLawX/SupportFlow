@@ -8,6 +8,7 @@ using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
+using SupportFlow.Application.Features.Tickets.Queries.GetTicketById;
 
 namespace SupportFlow.Api.Controllers
 {
@@ -65,6 +66,13 @@ namespace SupportFlow.Api.Controllers
         {
             var result = await sender.Send(new AddTicketNoteCommand(id, request.Body));
             return result.Match(NoContent, Problem);
+        }
+
+        [HttpGet("{id:int:min(1)}")]
+        public async Task<IActionResult> GetById([FromRoute] int id)
+        {
+            var result = await sender.Send(new GetTicketByIdQuery(id));
+            return result.Match(Ok, Problem);
         }
     }
 }

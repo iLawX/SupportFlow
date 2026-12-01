@@ -23,7 +23,7 @@ public sealed class TicketEvent
 
     private TicketEvent() { }
 
-    internal TicketEvent(Ticket ticket, int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
+    internal TicketEvent(Ticket ticket, int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
@@ -43,6 +43,6 @@ public sealed class TicketEvent
         PriorityBefore = priorityBefore;
         PriorityAfter = ticket.Priority;
 
-        OccurredAtUtc = occuredAtUtc;
+        OccurredAtUtc = ticket.UpdatedAtUtc;
     }
 }

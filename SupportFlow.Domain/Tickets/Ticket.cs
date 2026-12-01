@@ -65,7 +65,7 @@ public sealed class Ticket
             Revision = 1
         };
 
-        ticket.AddEvent(requesterId, TicketEventKind.Created, null, null, null, now);
+        ticket.AddEvent(requesterId, TicketEventKind.Created, null, null, null);
 
         return ticket;
     }
@@ -87,7 +87,7 @@ public sealed class Ticket
         UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        AddEvent(actorId, TicketEventKind.PriorityChanged, Status, AssigneeId, priorityBefore, UpdatedAtUtc);
+        AddEvent(actorId, TicketEventKind.PriorityChanged, Status, AssigneeId, priorityBefore);
 
         return Result.Success();
     }
@@ -107,7 +107,7 @@ public sealed class Ticket
         UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        AddEvent(assigneeId, TicketEventKind.Assigned, statusBefore, assigneeBeforeId, Priority, UpdatedAtUtc);
+        AddEvent(assigneeId, TicketEventKind.Assigned, statusBefore, assigneeBeforeId, Priority);
 
         return Result.Success();
     }
@@ -133,7 +133,7 @@ public sealed class Ticket
         UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        AddEvent(actorId, kind, statusBefore, assigneeBeforeId, Priority, UpdatedAtUtc);
+        AddEvent(actorId, kind, statusBefore, assigneeBeforeId, Priority);
 
         return Result.Success();
     }
@@ -148,9 +148,9 @@ public sealed class Ticket
         return AddReplyCore(authorId, body, true);
     }
 
-    private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore, DateTime occuredAtUtc)
+    private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore)
     {
-        var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore, occuredAtUtc);
+        var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore);
         _ticketEvents.Add(ticketEvent);
     }
 

@@ -8,6 +8,7 @@ using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
+using SupportFlow.Application.Features.Tickets.Commands.ReopenTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ResolveTicket;
 using SupportFlow.Application.Features.Tickets.Queries.GetTicketById;
 using SupportFlow.Application.Features.Tickets.Queries.GetTickets;
@@ -95,6 +96,15 @@ namespace SupportFlow.Api.Controllers
         public async Task<IActionResult> Resolve([FromRoute] int id, [FromBody] ResolveTicketRequest request)
         {
             var result = await sender.Send(new ResolveTicketCommand(id, request.Body));
+
+            return result.Match(NoContent, Problem);
+        }
+
+        [Authorize(Roles = "Requester,Admin")]
+        [HttpPost("{id:int:min(1)}/reopen")]
+        public async Task<IActionResult> Reopen([FromRoute] int id, [FromBody] ReopenTicketRequest request)
+        {
+            var result = await sender.Send(new ReopenTicketCommand(id, request.Body));
 
             return result.Match(NoContent, Problem);
         }

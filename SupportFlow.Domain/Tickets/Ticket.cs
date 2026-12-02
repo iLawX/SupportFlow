@@ -150,6 +150,8 @@ public sealed class Ticket
 
     public Result Resolve(int actorId, string body)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
+
         if (Status != TicketStatus.InProgress)
             return TicketErrors.InvalidStatusTransition;
 
@@ -165,6 +167,31 @@ public sealed class Ticket
 
         AddReply(actorId, body, false);
         AddEvent(actorId, TicketEventKind.Resolved, statusBefore, AssigneeId, Priority);
+
+        return Result.Success();
+    }
+
+    public Result Reopen(int actorId, string body)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
+
+        if (Status != TicketStatus.Resolved)
+            return TicketErrors.InvalidStatusTransition;
+
+        if (string.IsNullOrWhiteSpace(body))
+            return TicketErrors.ReplyBodyRequired;
+
+        var statusBefore = Status;
+        var assigneeBeforeId = AssigneeId;
+
+        Status = TicketStatus.Open;
+        AssigneeId = null;
+        ResolvedAtUtc = null;
+        UpdatedAtUtc = DateTime.UtcNow;
+        Revision++;
+
+        AddReply(actorId, body, false);
+        AddEvent(actorId, TicketEventKind.Reopened, statusBefore, assigneeBeforeId, Priority);
 
         return Result.Success();
     }

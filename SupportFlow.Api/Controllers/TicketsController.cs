@@ -19,31 +19,31 @@ namespace SupportFlow.Api.Controllers
     [ApiController]
     public class TicketsController(ISender sender) : ApiController
     {
+        [HttpGet]
+        public async Task<IActionResult> Get([FromQuery] GetTicketQuery query)
+        {
+            var result = await sender.Send(query);
+
+            return result.Match(Ok, Problem);
+        }
+
+        [HttpGet("{id:int:min(1)}")]
+        public async Task<IActionResult> GetById([FromRoute] int id)
+        {
+            var result = await sender.Send(new GetTicketByIdQuery(id));
+
+            return result.Match(Ok, Problem);
+        }
+
         [Authorize(Roles = "Requester")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTicketCommand command)
         {
             var result = await sender.Send(command);
 
-            return result.Match(value => CreatedAtAction(nameof(Create), new { id = value.Id }, value), Problem);
-        }
-
-        [Authorize(Roles = "Admin,Agent")]
-        [HttpPut("{id:int:min(1)}/priority")]
-        public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
-        {
-            var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
-
-            return result.Match(NoContent, Problem);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpPut("{id:int:min(1)}/assign")]
-        public async Task<IActionResult> Assign([FromRoute] int id, [FromBody] AssignTicketRequest request)
-        {
-            var result = await sender.Send(new AssignTicketCommand(id, request.AssigneeId));
-
-            return result.Match(NoContent, Problem);
+            return result.Match(
+                value => CreatedAtAction(nameof(GetById), new { id = value.Id }, value),
+                Problem);
         }
 
         [Authorize(Roles = "Agent")]
@@ -55,10 +55,29 @@ namespace SupportFlow.Api.Controllers
             return result.Match(NoContent, Problem);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id:int:min(1)}/assignee")]
+        public async Task<IActionResult> Assign([FromRoute] int id, [FromBody] AssignTicketRequest request)
+        {
+            var result = await sender.Send(new AssignTicketCommand(id, request.AssigneeId));
+
+            return result.Match(NoContent, Problem);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPut("{id:int:min(1)}/priority")]
+        public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
+        {
+            var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
+
+            return result.Match(NoContent, Problem);
+        }
+
         [HttpPost("{id:int:min(1)}/replies")]
         public async Task<IActionResult> AddReply([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
         {
             var result = await sender.Send(new AddTicketReplyCommand(id, request.Body));
+
             return result.Match(NoContent, Problem);
         }
 
@@ -67,21 +86,8 @@ namespace SupportFlow.Api.Controllers
         public async Task<IActionResult> AddNote([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
         {
             var result = await sender.Send(new AddTicketNoteCommand(id, request.Body));
+
             return result.Match(NoContent, Problem);
-        }
-
-        [HttpGet("{id:int:min(1)}")]
-        public async Task<IActionResult> GetById([FromRoute] int id)
-        {
-            var result = await sender.Send(new GetTicketByIdQuery(id));
-            return result.Match(Ok, Problem);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Get([FromQuery] GetTicketQuery query)
-        {
-            var result = await sender.Send(query);
-            return result.Match(Ok, Problem);
         }
 
         [Authorize(Roles = "Admin,Agent")]

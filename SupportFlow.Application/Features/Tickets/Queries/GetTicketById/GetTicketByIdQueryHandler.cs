@@ -23,6 +23,7 @@ public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICu
         var canViewAllTickets = user.Role is UserRole.Admin or UserRole.Agent;
 
         var ticket = await context.Tickets
+                        .AsSplitQuery()
                         .Where(t => t.Id == request.TicketId)
                         .Where(t => canViewAllTickets || t.RequesterId == user.Id)
                         .Select(t => new GetTicketByIdResponse(
@@ -39,7 +40,8 @@ public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICu
                             t.ResolvedAtUtc,
                             t.ClosedAtUtc,
                             t.TicketReplies
-                                .Where(r => user.Role == UserRole.Admin || user.Role == UserRole.Agent || !r.IsInternal)
+                                .Where(r => canViewAllTickets || !r.IsInternal)
+                                .OrderBy(r => r.CreatedAtUtc)
                                 .Select(r => new TicketReplyDto(
                                 r.Id,
                                 r.Author.DisplayName,
@@ -47,7 +49,9 @@ public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICu
                                 r.Body,
                                 r.IsInternal,
                                 r.CreatedAtUtc)).ToList(),
-                            t.TicketEvents.Select(e => new TicketEventDto(
+                            t.TicketEvents
+                                .OrderBy(e => e.Revision)
+                                .Select(e => new TicketEventDto(
                                 e.Id,
                                 e.Actor.DisplayName,
                                 e.Kind,

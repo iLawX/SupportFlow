@@ -27,7 +27,7 @@ public sealed class AddTicketReplyCommandHandler(IApplicationDbContext context, 
         if (ticket is null)
             return TicketErrors.NotFound;
 
-        if (user.Role == UserRole.Agent && (ticket.AssigneeId != user.Id || ticket.Status is TicketStatus.Open))
+        if (user.Role == UserRole.Agent && ticket.AssigneeId != user.Id)
             return AuthorizationErrors.Forbidden;
 
         var addReplyResult = ticket.AddReply(user.Id, request.Body);

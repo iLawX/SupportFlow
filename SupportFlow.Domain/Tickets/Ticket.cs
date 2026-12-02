@@ -196,6 +196,25 @@ public sealed class Ticket
         return Result.Success();
     }
 
+    public Result Close(int actorId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
+
+        if (Status != TicketStatus.Resolved)
+            return TicketErrors.InvalidStatusTransition;
+
+        var statusBefore = Status;
+
+        Status = TicketStatus.Closed;
+        ClosedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = ClosedAtUtc.Value;
+        Revision++;
+
+        AddEvent(actorId, TicketEventKind.Closed, statusBefore, AssigneeId, Priority);
+
+        return Result.Success();
+    }
+
     private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore)
     {
         var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore);

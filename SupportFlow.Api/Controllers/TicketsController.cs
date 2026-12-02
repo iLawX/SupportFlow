@@ -8,6 +8,7 @@ using SupportFlow.Application.Features.Tickets.Commands.AssignTicket;
 using SupportFlow.Application.Features.Tickets.Commands.ChangeTicketPriority;
 using SupportFlow.Application.Features.Tickets.Commands.ClaimTicket;
 using SupportFlow.Application.Features.Tickets.Commands.CreateTicket;
+using SupportFlow.Application.Features.Tickets.Commands.ResolveTicket;
 using SupportFlow.Application.Features.Tickets.Queries.GetTicketById;
 using SupportFlow.Application.Features.Tickets.Queries.GetTickets;
 
@@ -81,6 +82,15 @@ namespace SupportFlow.Api.Controllers
         {
             var result = await sender.Send(query);
             return result.Match(Ok, Problem);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPost("{id:int:min(1)}/resolve")]
+        public async Task<IActionResult> Resolve([FromRoute] int id, [FromBody] ResolveTicketRequest request)
+        {
+            var result = await sender.Send(new ResolveTicketCommand(id, request.Body));
+
+            return result.Match(NoContent, Problem);
         }
     }
 }

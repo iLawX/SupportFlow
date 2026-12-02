@@ -148,27 +148,53 @@ public sealed class Ticket
         return AddReplyCore(authorId, body, true);
     }
 
+    public Result Resolve(int actorId, string body)
+    {
+        if (Status != TicketStatus.InProgress)
+            return TicketErrors.InvalidStatusTransition;
+
+        if (string.IsNullOrWhiteSpace(body))
+            return TicketErrors.ReplyBodyRequired;
+
+        var statusBefore = Status;
+
+        Status = TicketStatus.Resolved;
+        UpdatedAtUtc = DateTime.UtcNow;
+        ResolvedAtUtc = UpdatedAtUtc;
+        Revision++;
+
+        AddReply(actorId, body, false);
+        AddEvent(actorId, TicketEventKind.Resolved, statusBefore, AssigneeId, Priority);
+
+        return Result.Success();
+    }
+
     private void AddEvent(int actorId, TicketEventKind kind, TicketStatus? statusBefore, int? assigneeBeforeId, TicketPriority? priorityBefore)
     {
         var ticketEvent = new TicketEvent(this, actorId, kind, statusBefore, assigneeBeforeId, priorityBefore);
         _ticketEvents.Add(ticketEvent);
     }
 
+    private void AddReply(int authorId, string body, bool isInternal)
+    {
+        var reply = new TicketReply(this, authorId, body, isInternal);
+        _ticketReplies.Add(reply);
+    }
+
     private Result AddReplyCore(int authorId, string body, bool isInternal)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorId);
 
-        if (string.IsNullOrWhiteSpace(body))
-            return TicketErrors.ReplyBodyRequired;
-
         if (Status is TicketStatus.Closed)
             return TicketErrors.TicketClosed;
+
+        if (string.IsNullOrWhiteSpace(body))
+            return TicketErrors.ReplyBodyRequired;
 
         UpdatedAtUtc = DateTime.UtcNow;
         Revision++;
 
-        var reply = new TicketReply(this, authorId, body, isInternal, UpdatedAtUtc);
-        _ticketReplies.Add(reply);
+        AddReply(authorId, body, isInternal);
 
         return Result.Success();
     }

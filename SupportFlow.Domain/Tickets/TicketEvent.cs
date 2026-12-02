@@ -28,6 +28,18 @@ public sealed class TicketEvent
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
 
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+
+        if (statusBefore.HasValue && !Enum.IsDefined(statusBefore.Value))
+            throw new ArgumentOutOfRangeException(nameof(statusBefore));
+
+        if (assigneeBeforeId.HasValue && assigneeBeforeId.Value <= 0)
+            throw new ArgumentOutOfRangeException(nameof(assigneeBeforeId));
+
+        if (priorityBefore.HasValue && !Enum.IsDefined(priorityBefore.Value))
+            throw new ArgumentOutOfRangeException(nameof(priorityBefore));
+
         Ticket = ticket;
         TicketId = ticket.Id;
         Revision = ticket.Revision;

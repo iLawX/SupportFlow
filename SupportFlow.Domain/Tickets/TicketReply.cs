@@ -16,11 +16,11 @@ public sealed class TicketReply
 
     private TicketReply() { }
 
-    internal TicketReply(Ticket ticket, int authorId, string body, bool isInternal, DateTime createdAtUtc)
+    internal TicketReply(Ticket ticket, int authorId, string body, bool isInternal)
     {
         ArgumentNullException.ThrowIfNull(ticket);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorId);
-        ArgumentException.ThrowIfNullOrEmpty(body);
+        ArgumentException.ThrowIfNullOrWhiteSpace(body);
 
         Ticket = ticket;
         TicketId = ticket.Id;
@@ -28,6 +28,6 @@ public sealed class TicketReply
         AuthorId = authorId;
         Body = body.Trim();
         IsInternal = isInternal;
-        CreatedAtUtc = createdAtUtc;
+        CreatedAtUtc = ticket.UpdatedAtUtc;
     }
 }

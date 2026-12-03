@@ -22,26 +22,26 @@ namespace SupportFlow.Api.Controllers
     public class TicketsController(ISender sender) : ApiController
     {
         [HttpGet]
-        public async Task<IActionResult> Get([FromQuery] GetTicketQuery query)
+        public async Task<IActionResult> Get([FromQuery] GetTicketQuery query, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(query);
+            var result = await sender.Send(query, cancellationToken);
 
             return result.Match(Ok, Problem);
         }
 
         [HttpGet("{id:int:min(1)}")]
-        public async Task<IActionResult> GetById([FromRoute] int id)
+        public async Task<IActionResult> GetById([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new GetTicketByIdQuery(id));
+            var result = await sender.Send(new GetTicketByIdQuery(id), cancellationToken);
 
             return result.Match(Ok, Problem);
         }
 
         [Authorize(Roles = "Requester")]
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateTicketCommand command)
+        public async Task<IActionResult> Create([FromBody] CreateTicketCommand command, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(command);
+            var result = await sender.Send(command, cancellationToken);
 
             return result.Match(
                 value => CreatedAtAction(nameof(GetById), new { id = value.Id }, value),
@@ -50,71 +50,71 @@ namespace SupportFlow.Api.Controllers
 
         [Authorize(Roles = "Agent")]
         [HttpPost("{id:int:min(1)}/claim")]
-        public async Task<IActionResult> Claim([FromRoute] int id)
+        public async Task<IActionResult> Claim([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ClaimTicketCommand(id));
+            var result = await sender.Send(new ClaimTicketCommand(id), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Admin")]
         [HttpPut("{id:int:min(1)}/assignee")]
-        public async Task<IActionResult> Assign([FromRoute] int id, [FromBody] AssignTicketRequest request)
+        public async Task<IActionResult> Assign([FromRoute] int id, [FromBody] AssignTicketRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new AssignTicketCommand(id, request.AssigneeId));
+            var result = await sender.Send(new AssignTicketCommand(id, request.AssigneeId), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Admin,Agent")]
         [HttpPut("{id:int:min(1)}/priority")]
-        public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request)
+        public async Task<IActionResult> ChangePriority([FromRoute] int id, [FromBody] ChangeTicketPriorityRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority));
+            var result = await sender.Send(new ChangeTicketPriorityCommand(id, request.NewPriority), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [HttpPost("{id:int:min(1)}/replies")]
-        public async Task<IActionResult> AddReply([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
+        public async Task<IActionResult> AddReply([FromRoute] int id, [FromBody] AddTicketReplyRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new AddTicketReplyCommand(id, request.Body));
+            var result = await sender.Send(new AddTicketReplyCommand(id, request.Body), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Admin,Agent")]
         [HttpPost("{id:int:min(1)}/notes")]
-        public async Task<IActionResult> AddNote([FromRoute] int id, [FromBody] AddTicketReplyRequest request)
+        public async Task<IActionResult> AddNote([FromRoute] int id, [FromBody] AddTicketReplyRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new AddTicketNoteCommand(id, request.Body));
+            var result = await sender.Send(new AddTicketNoteCommand(id, request.Body), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Admin,Agent")]
         [HttpPost("{id:int:min(1)}/resolve")]
-        public async Task<IActionResult> Resolve([FromRoute] int id, [FromBody] ResolveTicketRequest request)
+        public async Task<IActionResult> Resolve([FromRoute] int id, [FromBody] ResolveTicketRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ResolveTicketCommand(id, request.Body));
+            var result = await sender.Send(new ResolveTicketCommand(id, request.Body), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Requester,Admin")]
         [HttpPost("{id:int:min(1)}/reopen")]
-        public async Task<IActionResult> Reopen([FromRoute] int id, [FromBody] ReopenTicketRequest request)
+        public async Task<IActionResult> Reopen([FromRoute] int id, [FromBody] ReopenTicketRequest request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ReopenTicketCommand(id, request.Body));
+            var result = await sender.Send(new ReopenTicketCommand(id, request.Body), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }
 
         [Authorize(Roles = "Requester,Admin")]
         [HttpPost("{id:int:min(1)}/close")]
-        public async Task<IActionResult> Close([FromRoute] int id)
+        public async Task<IActionResult> Close([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new CloseTicketCommand(id));
+            var result = await sender.Send(new CloseTicketCommand(id), cancellationToken);
 
             return result.Match(NoContent, Problem);
         }

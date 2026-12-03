@@ -9,9 +9,9 @@ using SupportFlow.Domain.Common.Results;
 
 namespace SupportFlow.Application.Features.Tickets.Queries.GetTickets;
 
-public sealed class GetTicketQueryHandler(IApplicationDbContext context, ICurrentUser currentUser) : IQueryHandler<GetTicketQuery, PaginatedList<GetTicketsResponse>>
+public sealed class GetTicketQueryHandler(IApplicationDbContext context, ICurrentUser currentUser) : IQueryHandler<GetTicketQuery, PagedResult<TicketSummaryDto>>
 {
-    public async Task<Result<PaginatedList<GetTicketsResponse>>> Handle(GetTicketQuery request, CancellationToken cancellationToken)
+    public async Task<Result<PagedResult<TicketSummaryDto>>> Handle(GetTicketQuery request, CancellationToken cancellationToken)
     {
         var user = await context.Users
             .AsNoTracking()
@@ -43,7 +43,7 @@ public sealed class GetTicketQueryHandler(IApplicationDbContext context, ICurren
             .OrderByDescending(t => t.Id)
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
-            .Select(t => new GetTicketsResponse
+            .Select(t => new TicketSummaryDto
             (
                 t.Id,
                 t.Subject,
@@ -57,7 +57,7 @@ public sealed class GetTicketQueryHandler(IApplicationDbContext context, ICurren
             ))
             .ToListAsync(cancellationToken);
 
-        return new PaginatedList<GetTicketsResponse>
+        return new PagedResult<TicketSummaryDto>
         (
             tickets,
             request.PageNumber,

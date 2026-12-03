@@ -9,9 +9,9 @@ using SupportFlow.Domain.Tickets;
 
 namespace SupportFlow.Application.Features.Tickets.Queries.GetTicketById;
 
-public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICurrentUser currentUser) : IQueryHandler<GetTicketByIdQuery, GetTicketByIdResponse>
+public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICurrentUser currentUser) : IQueryHandler<GetTicketByIdQuery, TicketDetailsDto>
 {
-    public async Task<Result<GetTicketByIdResponse>> Handle(GetTicketByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<TicketDetailsDto>> Handle(GetTicketByIdQuery request, CancellationToken cancellationToken)
     {
         var user = await context.Users
             .AsNoTracking()
@@ -26,7 +26,7 @@ public sealed class GetTicketByIdQueryHandler(IApplicationDbContext context, ICu
                         .AsSplitQuery()
                         .Where(t => t.Id == request.TicketId)
                         .Where(t => canViewAllTickets || t.RequesterId == user.Id)
-                        .Select(t => new GetTicketByIdResponse(
+                        .Select(t => new TicketDetailsDto(
                             t.Id,
                             t.Subject,
                             t.Description,

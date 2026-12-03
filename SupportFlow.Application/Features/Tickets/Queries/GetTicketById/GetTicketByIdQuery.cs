@@ -2,4 +2,4 @@
 
 namespace SupportFlow.Application.Features.Tickets.Queries.GetTicketById;
 
-public sealed record GetTicketByIdQuery(int TicketId) : IQuery<GetTicketByIdResponse>;
+public sealed record GetTicketByIdQuery(int TicketId) : IQuery<TicketDetailsDto>;

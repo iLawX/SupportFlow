@@ -1,6 +1,6 @@
 ﻿namespace SupportFlow.Application.Common.Models;
 
-public sealed record PaginatedList<T>(
+public sealed record PagedResult<T>(
     IReadOnlyList<T> Items,
     int PageNumber,
     int PageSize,
